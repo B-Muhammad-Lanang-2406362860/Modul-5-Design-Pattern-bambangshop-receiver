@@ -68,16 +68,16 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   [✅] Commit: `Implement list_all_as_string function in Notification repository.`
     -   [✅] Write answers of your learning module's "Reflection Subscriber-1" questions in this README.
 -   **STAGE 3: Implement services and controllers**
-    -   [ ] Commit: `Create Notification service struct skeleton.`
-    -   [ ] Commit: `Implement subscribe function in Notification service.`
-    -   [ ] Commit: `Implement subscribe function in Notification controller.`
-    -   [ ] Commit: `Implement unsubscribe function in Notification service.`
-    -   [ ] Commit: `Implement unsubscribe function in Notification controller.`
-    -   [ ] Commit: `Implement receive_notification function in Notification service.`
-    -   [ ] Commit: `Implement receive function in Notification controller.`
-    -   [ ] Commit: `Implement list_messages function in Notification service.`
-    -   [ ] Commit: `Implement list function in Notification controller.`
-    -   [ ] Write answers of your learning module's "Reflection Subscriber-2" questions in this README.
+    -   [✅] Commit: `Create Notification service struct skeleton.`
+    -   [✅] Commit: `Implement subscribe function in Notification service.`
+    -   [✅] Commit: `Implement subscribe function in Notification controller.`
+    -   [✅] Commit: `Implement unsubscribe function in Notification service.`
+    -   [✅] Commit: `Implement unsubscribe function in Notification controller.`
+    -   [✅] Commit: `Implement receive_notification function in Notification service.`
+    -   [✅] Commit: `Implement receive function in Notification controller.`
+    -   [✅] Commit: `Implement list_messages function in Notification service.`
+    -   [✅] Commit: `Implement list function in Notification controller.`
+    -   [✅] Write answers of your learning module's "Reflection Subscriber-2" questions in this README.
 
 ## Your Reflections
 This is the place for you to write reflections:
@@ -92,3 +92,11 @@ Answer: In a multi-threaded web framework like Rocket, multiple incoming request
 Answer: Rust's compiler is heavily designed around preventing data races and guaranteeing memory safety across multiple threads. In Java, multiple threads modifying a global static variable can easily corrupt data or cause unpredictable behavior at runtime if not manually synchronized. To completely eliminate this risk, Rust explicitly forbids safe code from directly mutating standard global static variables, and it requires them to be fully initialized with known values at compile-time. The lazy_static crate provides a safe workaround by delaying the initialization of complex, heap-allocated objects like DashMap or Vec until runtime, while forcing you to use thread-safe wrappers to interact with them.
 
 #### Reflection Subscriber-2
+**1. Have you explored things outside of the steps in the tutorial, for example: src/lib.rs? If not, explain why you did not do so. If yes, explain things that you have learned from those other parts of code.**
+Answer: Yes, I explored src/lib.rs and learned exactly how Rust handles global application state and environment configurations. I discovered how the lazy_static! macro is used to safely instantiate a global reqwest::Client and AppConfig exactly once at runtime. Furthermore, I saw how the dotenvy crate and Rocket's Figment dynamically load environment variables to configure the server's root URLs. I also learned about custom type aliasing and standardizing error responses using Rocket's Custom HTTP status wrappers. This exploration gave me a much deeper understanding of how the core library crate fundamentally supports the web controllers.
+
+**2. Since you have completed the tutorial by now and have tried to test your notification system by spawning multiple instances of Receiver, explain how Observer pattern eases you to plug in more subscribers. How about spawning more than one instance of Main app, will it still be easy enough to add to the system?**
+Answer: The Observer pattern makes plugging in new subscribers incredibly easy because the Main app publisher is completely decoupled from the Receiver apps. To add a new subscriber, we simply spin up a new Receiver instance on a different port and send a single subscription request. The publisher just loops through its dynamic list of subscribers and pushes notifications without needing to know anything about the receivers' internal logic. However, spawning multiple instances of the Main app would currently break the system because our DashMap database is stored purely in-memory. To support multiple Main apps, we would need to replace the in-memory map with a centralized external database (like PostgreSQL or Redis) so all instances share the same state.
+
+**3. Have you tried to make your own Tests, or enhance documentation on your Postman collection? If you have tried those features, tell us whether it is useful for your work (it can be your tutorial work or your Group Project).**
+Answer: I have not yet tried to make my own tests or enhance the documentation on my Postman collection due to a strict shortage of time. 

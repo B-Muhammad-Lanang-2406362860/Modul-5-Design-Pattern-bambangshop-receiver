@@ -59,14 +59,14 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   Open another new terminal, edit `ROCKET_PORT` in `.env` to `8003`, then execute `cargo run`.
 
 ## Mandatory Checklists (Subscriber)
--   [ ] Clone https://gitlab.com/ichlaffterlalu/bambangshop-receiver to a new repository.
+-   [✅] Clone https://gitlab.com/ichlaffterlalu/bambangshop-receiver to a new repository.
 -   **STAGE 1: Implement models and repositories**
-    -   [ ] Commit: `Create Notification model struct.`
-    -   [ ] Commit: `Create SubscriberRequest model struct.`
-    -   [ ] Commit: `Create Notification database and Notification repository struct skeleton.`
-    -   [ ] Commit: `Implement add function in Notification repository.`
-    -   [ ] Commit: `Implement list_all_as_string function in Notification repository.`
-    -   [ ] Write answers of your learning module's "Reflection Subscriber-1" questions in this README.
+    -   [✅] Commit: `Create Notification model struct.`
+    -   [✅] Commit: `Create SubscriberRequest model struct.`
+    -   [✅] Commit: `Create Notification database and Notification repository struct skeleton.`
+    -   [✅] Commit: `Implement add function in Notification repository.`
+    -   [✅] Commit: `Implement list_all_as_string function in Notification repository.`
+    -   [✅] Write answers of your learning module's "Reflection Subscriber-1" questions in this README.
 -   **STAGE 3: Implement services and controllers**
     -   [ ] Commit: `Create Notification service struct skeleton.`
     -   [ ] Commit: `Implement subscribe function in Notification service.`
@@ -85,5 +85,10 @@ This is the place for you to write reflections:
 ### Mandatory (Subscriber) Reflections
 
 #### Reflection Subscriber-1
+**1. In this tutorial, we used RwLock<> to synchronise the use of Vec of Notifications. Explain why it is necessary for this case, and explain why we do not use Mutex<> instead?**
+Answer: In a multi-threaded web framework like Rocket, multiple incoming requests might try to access the Vec of notifications at the exact same time. We use RwLock<> because it allows multiple threads to read the data simultaneously, which is highly efficient for endpoints that simply fetch and display the list. A Mutex<>, on the other hand, strictly allows only one thread to access the data at a time, meaning even simple read requests would be forced to wait in line. RwLock<> only locks exclusively when a new notification is actively being written, making it significantly faster for applications where reading happens far more often than writing.
+
+**2. In this tutorial, we used lazy_static external library to define Vec and DashMap as a “static”variable. Compared to Java where we can mutate the content of a static variable via a static function, why did not Rust allow us to do so?**
+Answer: Rust's compiler is heavily designed around preventing data races and guaranteeing memory safety across multiple threads. In Java, multiple threads modifying a global static variable can easily corrupt data or cause unpredictable behavior at runtime if not manually synchronized. To completely eliminate this risk, Rust explicitly forbids safe code from directly mutating standard global static variables, and it requires them to be fully initialized with known values at compile-time. The lazy_static crate provides a safe workaround by delaying the initialization of complex, heap-allocated objects like DashMap or Vec until runtime, while forcing you to use thread-safe wrappers to interact with them.
 
 #### Reflection Subscriber-2
